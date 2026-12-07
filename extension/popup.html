@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bili Tidy · 清爽哔哩</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="rules.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M9 5l4 5m10-5-4 5M7 11h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m11 20 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="brand-copy"><div class="brand-title"><h1>Bili Tidy</h1><span>清爽哔哩</span></div><p>少一点干扰，多一点专注。</p></div>
+    </div>
+    <span class="version">v1.1.1</span>
+  </header>
+  <main>
+    <section class="master-card" aria-label="插件状态">
+      <div class="master-copy"><div class="status-title"><h2>清爽模式</h2><span class="state-badge" id="state-label">加载中</span></div><p id="state-detail">让注意力回到你想看的内容</p></div>
+      <label class="switch"><input id="enabled" type="checkbox" role="switch" aria-label="启用清爽哔哩" disabled><span class="track"></span></label>
+    </section>
+    <fieldset id="settings" disabled>
+      <legend class="sr-only">屏蔽设置</legend>
+      <details class="settings-card" id="nav-details">
+        <summary><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span class="section-copy"><span class="section-title">导航菜单</span><span class="section-description">自由选择，让常用入口更好找</span></span><span class="count-badge" id="nav-count">0 项</span><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg></summary>
+        <div class="nav-content"><div class="selection-heading"><p>选中即隐藏，点击即可恢复</p><button class="text-button" id="show-all" type="button">全部显示</button></div><div id="nav-groups"></div></div>
+      </details>
+      <details class="settings-card" id="search-details" open>
+        <summary><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span><span class="section-copy"><span class="section-title">搜索净化</span><span class="section-description">搜索什么，由你决定</span></span><span class="count-badge" id="search-count">0 项</span><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg></summary>
+        <div id="search-options" class="search-options"></div>
+      </details>
+    </fieldset>
+  </main>
+  <footer><div class="save-state" id="save-state" role="status" aria-live="polite">正在读取设置…</div><button class="text-button" id="reset" type="button" disabled>恢复默认</button></footer>
+</body>
+</html>
