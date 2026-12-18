@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Bili Tidy · 样式切换性能测试</title>
+<script src="../extension/rules.js"></script>
+<style id="rules"></style>
+<h1>Bili Tidy · 样式切换性能测试</h1>
+<div class="bili-header">
+  <div class="left-entry__item"><a class="left-entry__item-trigger" href="//live.bilibili.com">直播</a></div>
+  <div class="left-entry__item"><a class="left-entry__item-trigger" href="//game.bilibili.com">游戏中心</a></div>
+  <div class="right-entry__item vip-entry">大会员</div>
+  <div class="right-entry__item"><span data-idx="message">消息</span></div>
+  <input class="nav-search-input" placeholder="推荐词">
+  <div class="search-panel">
+    <div class="history-item history">搜索历史</div>
+    <div class="trending">热榜</div>
+    <div class="suggestions">联想</div>
+  </div>
+</div>
+<pre id="result">测试中…</pre>
+<script>
+  const {defaults, buildCSS, normalize} = BiliTidy;
+  const paused = {enabled: false};
+  const all = normalize();
+  for (const group of [all.nav, all.search]) {
+    for (const key of Object.keys(group)) group[key] = true;
+  }
+
+  const style = document.querySelector("#rules");
+  const header = document.querySelector(".bili-header");
+  function apply(settings) {
+    style.textContent = buildCSS(settings);
+    // 强制完成本次布局，防止浏览器合并连续的样式修改。
+    return header.offsetHeight;
+  }
+
+  function measure(settings) {
+    const height = apply(paused);
+    if (apply(settings) >= height || apply(paused) !== height) {
+      throw new Error("顶栏未按预期隐藏或恢复");
+    }
+    const samples = [];
+    for (let batch = -5; batch < 31; batch++) {
+      const start = performance.now();
+      for (let i = 0; i < 50; i++) {
+        apply(settings);
+        apply(paused);
+      }
+      if (batch >= 0) samples.push((performance.now() - start) / 50);
+    }
+    samples.sort((a, b) => a - b);
+    return samples[Math.floor(samples.length / 2)].toFixed(3) + " ms";
+  }
+
+  const result = document.querySelector("#result");
+  try {
+    result.textContent = [
+      "启用再暂停一次的耗时（31 批平均值的中位数）",
+      "默认设置  " + measure(defaults),
+      "全部选中  " + measure(all)
+    ].join("\n");
+  } catch (error) {
+    result.textContent = "测试失败：" + error.message;
+    throw error;
+  }
+</script>
+</html>

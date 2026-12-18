@@ -78,6 +78,154 @@ test('browser DOM: hover menu links cannot hide an unrelated top-level entry', {
           expect(getComputedStyle(home).display==='none','homepage variant obeys explicit home switch');
         }
       }
+      const rightItems = ['vip', 'message', 'dynamic', 'favorite', 'history', 'creation', 'upload'];
+      const applySingle = id => {
+        const settings = BiliTidy.normalize();
+        for (const key in settings.nav) settings.nav[key] = key === id;
+        for (const key in settings.search) settings.search[key] = false;
+        style.textContent = BiliTidy.buildCSS(settings);
+      };
+      const applyAllNav = () => {
+        const settings = BiliTidy.normalize();
+        for (const key in settings.nav) settings.nav[key] = true;
+        for (const key in settings.search) settings.search[key] = false;
+        style.textContent = BiliTidy.buildCSS(settings);
+      };
+
+      // 1. Logged-in modern .right-entry__main (matching live Bilibili Vue 3 DOM)
+      const rightFixture = document.createElement('div');
+      rightFixture.className = 'bili-header';
+      rightFixture.innerHTML = '<div class="right-entry"><div class="right-entry__main">'
+        + '<div class="header-avatar-wrap right-entry__item" data-entry="avatar">'
+        +   '<div class="v-popover-wrap">'
+        +     '<div class="header-avatar-wrap--container">'
+        +       '<a href="//space.bilibili.com/123" class="header-entry-mini"><img></a>'
+        +       '<a href="//space.bilibili.com/123" class="header-entry-avatar"></a>'
+        +     '</div>'
+        +   '</div>'
+        + '</div>'
+        + '<div class="vip-entry right-entry__item" data-entry="vip"><a href="//account.bilibili.com/big" class="right-entry__item-trigger">vip</a></div>'
+        + '<div class="overseas-vip-entry right-entry__item" data-entry="overseas-vip"><a href="//www.bilibili.tv" class="right-entry__item-trigger">overseas-vip</a></div>'
+        + '<div class="v-popover-wrap message-entry right-entry__item" data-entry="message"><a class="right-entry__item-trigger" href="//message.bilibili.com">message</a></div>'
+        + '<div class="v-popover-wrap dynamic-entry right-entry__item" data-entry="dynamic"><a class="right-entry__item-trigger" href="//t.bilibili.com/">dynamic</a></div>'
+        + '<div class="v-popover-wrap favorite-entry right-entry__item" data-entry="favorite"><a class="right-entry__item-trigger" data-header-fav-entry="true" href="//space.bilibili.com/123/favlist">favorite</a></div>'
+        + '<div class="v-popover-wrap history-entry right-entry__item" data-entry="history"><a class="right-entry__item-trigger" href="//www.bilibili.com/history">history</a></div>'
+        + '<div class="right-entry__item" data-entry="creation"><a href="//member.bilibili.com/platform/home" class="right-entry__item-trigger">creation</a></div>'
+        + '<div class="v-popover-wrap upload-entry is-zh right-entry__item right-upload-entry" data-entry="upload"><a href="//member.bilibili.com/platform/upload/video/frame" data-mod="top_bar" data-idx="upload">upload</a></div>'
+        + '</div></div>';
+      document.querySelector('#fixture').append(rightFixture);
+
+      const avatar = rightFixture.querySelector('[data-entry="avatar"]');
+      const favorite = rightFixture.querySelector('[data-entry="favorite"]');
+      const historyEl = rightFixture.querySelector('[data-entry="history"]');
+      const avatarWrap = avatar.querySelector('.v-popover-wrap');
+
+      const verifyLoggedInRight = phase => {
+        for (const id of rightItems) {
+          applySingle(id);
+          expect(getComputedStyle(avatar).display !== 'none', 'logged-in ' + phase + ': ' + id + ' keeps personal avatar visible');
+          const target = rightFixture.querySelector('[data-entry="' + id + '"]');
+          expect(getComputedStyle(target).display === 'none', 'logged-in ' + phase + ': ' + id + ' hides itself');
+          if (id === 'vip') {
+            const overseas = rightFixture.querySelector('[data-entry="overseas-vip"]');
+            expect(getComputedStyle(overseas).display === 'none', 'logged-in ' + phase + ': vip hides overseas-vip-entry');
+          }
+          for (const other of rightItems.filter(key => key !== id)) {
+            expect(getComputedStyle(rightFixture.querySelector('[data-entry="' + other + '"]')).display !== 'none', 'logged-in ' + phase + ': ' + id + ' preserves ' + other);
+          }
+        }
+        for (const navItem of BiliTidy.navItems) {
+          applySingle(navItem.id);
+          expect(getComputedStyle(avatar).display !== 'none', 'logged-in ' + phase + ': nav ' + navItem.id + ' never hides avatar');
+        }
+        applyAllNav();
+        expect(getComputedStyle(avatar).display !== 'none', 'logged-in ' + phase + ': enabling all 17 nav rules keeps avatar visible');
+        style.textContent = '';
+      };
+
+      verifyLoggedInRight('before-hover');
+
+      // Mount real popover contents on hover (retained via no-destroy="")
+      const avatarPopover = document.createElement('div');
+      avatarPopover.className = 'v-popover';
+      avatarPopover.innerHTML = '<div class="v-popover-content avatar-popover"><div class="avatar-panel-popover">'
+        + '<div class="vip-entry-containter"><div class="vip-entry-btn">vip</div></div>'
+        + '<div class="links-item">'
+        +   '<a href="https://account.bilibili.com/account/home" class="single-link-item">personal</a>'
+        +   '<a href="https://member.bilibili.com/platform/upload-manager/article" class="single-link-item">upload-manager</a>'
+        +   '<a href="https://show.bilibili.com/orderlist" class="single-link-item">orders</a>'
+        +   '<a href="//space.bilibili.com/123/dynamic" class="single-link-item">dynamic</a>'
+        + '</div></div></div>';
+      avatarWrap.append(avatarPopover);
+
+      const favPopover = document.createElement('div');
+      favPopover.className = 'v-popover';
+      favPopover.innerHTML = '<div class="v-popover-content header-favorite-popover"><div class="favorite-panel-popover">'
+        + '<a href="https://t.bilibili.com/123">dyn</a><a href="https://member.bilibili.com/platform/home">creation</a>'
+        + '</div></div>';
+      favorite.append(favPopover);
+
+      const histPopover = document.createElement('div');
+      histPopover.className = 'v-popover';
+      histPopover.innerHTML = '<div class="v-popover-content"><div class="history-panel-popover">'
+        + '<a href="https://t.bilibili.com/456">dyn</a><a href="//message.bilibili.com/#/reply">msg</a><a data-idx="creation" href="//member.bilibili.com/platform/home">creation</a>'
+        + '</div></div>';
+      historyEl.append(histPopover);
+
+      verifyLoggedInRight('after-hover');
+
+      // 2. Logged-out modern .right-entry__main
+      const unloginFixture = document.createElement('div');
+      unloginFixture.className = 'bili-header';
+      unloginFixture.innerHTML = '<div class="right-entry"><div class="right-entry__main">'
+        + '<div class="v-popover-wrap right-entry__item" data-entry="unlogin-avatar"><div class="header-avatar-unlogin-inner">登录</div></div>'
+        + '<div class="vip-entry right-entry__item" data-entry="vip"><a href="//account.bilibili.com/big" class="right-entry__item-trigger">vip</a></div>'
+        + '<div class="v-popover-wrap right-entry__item" data-entry="message"><div data-mod="top_bar" data-idx="message" class="right-entry__item-trigger">msg</div></div>'
+        + '<div class="v-popover-wrap right-entry__item" data-entry="dynamic"><div data-mod="top_bar" data-idx="dynamic" class="right-entry__item-trigger">dyn</div></div>'
+        + '<div class="v-popover-wrap right-entry__item" data-entry="favorite"><div data-mod="top_bar" data-idx="fav" class="right-entry__item-trigger">fav</div></div>'
+        + '<div class="v-popover-wrap right-entry__item" data-entry="history"><div data-mod="top_bar" data-idx="history" class="right-entry__item-trigger">hist</div></div>'
+        + '<div class="right-entry__item" data-entry="creation"><div data-mod="top_bar" data-idx="creation" class="right-entry__item-trigger">creation</div></div>'
+        + '<div class="v-popover-wrap upload-entry is-zh right-entry__item right-upload-entry" data-entry="upload"><div data-mod="top_bar" data-idx="upload">upload</div></div>'
+        + '</div></div>';
+      document.querySelector('#fixture').append(unloginFixture);
+      const unloginAvatar = unloginFixture.querySelector('[data-entry="unlogin-avatar"]');
+      for (const id of rightItems) {
+        applySingle(id);
+        expect(getComputedStyle(unloginAvatar).display !== 'none', 'logged-out: ' + id + ' keeps login avatar visible');
+        expect(getComputedStyle(unloginFixture.querySelector('[data-entry="' + id + '"]')).display === 'none', 'logged-out: ' + id + ' hides itself');
+        for (const other of rightItems.filter(key => key !== id)) {
+          expect(getComputedStyle(unloginFixture.querySelector('[data-entry="' + other + '"]')).display !== 'none', 'logged-out: ' + id + ' preserves ' + other);
+        }
+      }
+      for (const navItem of BiliTidy.navItems) {
+        applySingle(navItem.id);
+        expect(getComputedStyle(unloginAvatar).display !== 'none', 'logged-out: nav ' + navItem.id + ' keeps login avatar visible');
+      }
+      applyAllNav();
+      expect(getComputedStyle(unloginAvatar).display !== 'none', 'logged-out: all 17 nav rules keep login avatar visible');
+      style.textContent = '';
+
+      // 3. Legacy right-entry without helper classes
+      const legacyRightFixture = document.createElement('div');
+      legacyRightFixture.className = 'bili-header';
+      legacyRightFixture.innerHTML = '<div class="right-entry">'
+        + '<div class="header-avatar-wrap right-entry__item" data-entry="avatar"><a href="//space.bilibili.com/123">avatar</a><div class="v-popover"><a href="//member.bilibili.com/platform/upload-manager/article">manage</a></div></div>'
+        + '<div class="right-entry__item" data-entry="message"><a href="//message.bilibili.com">msg</a></div>'
+        + '<div class="right-entry__item" data-entry="dynamic"><a href="//t.bilibili.com">dyn</a></div>'
+        + '<div class="right-entry__item" data-entry="favorite"><a href="//space.bilibili.com/123/favlist">fav</a></div>'
+        + '<div class="right-entry__item" data-entry="history"><a href="//www.bilibili.com/account/history">hist</a></div>'
+        + '<div class="right-entry__item" data-entry="creation"><a href="//member.bilibili.com/platform/home">creation</a></div>'
+        + '</div>';
+      document.querySelector('#fixture').append(legacyRightFixture);
+      const legacyAvatar = legacyRightFixture.querySelector('[data-entry="avatar"]');
+      for (const id of ['message', 'dynamic', 'favorite', 'history', 'creation']) {
+        applySingle(id);
+        expect(getComputedStyle(legacyAvatar).display !== 'none', 'legacy right: ' + id + ' keeps avatar visible');
+        expect(getComputedStyle(legacyRightFixture.querySelector('[data-entry="' + id + '"]')).display === 'none', 'legacy right: ' + id + ' hides itself');
+        for (const other of ['message', 'dynamic', 'favorite', 'history', 'creation'].filter(key => key !== id)) {
+          expect(getComputedStyle(legacyRightFixture.querySelector('[data-entry="' + other + '"]')).display !== 'none', 'legacy right: ' + id + ' preserves ' + other);
+        }
+      }
       document.querySelector('#result').textContent=JSON.stringify({checks,failures});
     </script></body></html>`);
     const html = execFileSync(browser, [
@@ -89,7 +237,7 @@ test('browser DOM: hover menu links cannot hide an unrelated top-level entry', {
     const match = html.match(/<pre id="result">([^<]+)<\/pre>/);
     assert.ok(match, 'Browser must return the DOM regression result');
     const result = JSON.parse(match[1]);
-    assert.ok(result.checks >= 180, 'Modern and legacy navigation cases must execute');
+    assert.ok(result.checks >= 400, 'Left and right navigation cases must execute');
     assert.deepEqual(result.failures, [], result.failures.join('\n'));
   } finally {
     fs.rmSync(temporary, {recursive:true,force:true,maxRetries:3,retryDelay:100});

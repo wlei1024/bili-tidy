@@ -2,6 +2,34 @@
   "use strict";
   const api = globalThis.BiliTidy;
   const $ = selector => document.querySelector(selector);
+  const THEME_KEY = "biliTidy.theme.v1";
+  const darkQuery = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+  const themeToggle = $("#theme-toggle");
+  let savedTheme = null;
+  let themeTouched = false;
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === "dark" || stored === "light") savedTheme = stored;
+  } catch {}
+  function applyTheme(theme) {
+    if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+    const isDark = (theme || (darkQuery?.matches ? "dark" : "light")) === "dark";
+    const label = isDark ? "切换浅色模式" : "切换暗色模式";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
+  }
+  applyTheme(savedTheme);
+  themeToggle.addEventListener("click", () => {
+    themeTouched = true;
+    const isDark = (savedTheme || (darkQuery?.matches ? "dark" : "light")) === "dark";
+    savedTheme = isDark ? "light" : "dark";
+    applyTheme(savedTheme);
+    try { localStorage.setItem(THEME_KEY, savedTheme); } catch {}
+    globalThis.chrome?.storage?.local?.set({[THEME_KEY]: savedTheme}).catch(() => {});
+  });
+  darkQuery?.addEventListener?.("change", () => { if (!savedTheme) applyTheme(null); });
   let settings;
   let saving = false;
   const saveState = $("#save-state");
@@ -104,16 +132,26 @@
       $("#settings").scrollTop = 0;
     });
   });
+  function enableTransitions() {
+    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
+  }
   if (!globalThis.chrome?.storage?.local) {
     settings = api.normalize();
     render();
     $("#enabled").disabled = $("#settings").disabled = $("#reset").disabled = true;
     status("界面预览 · 加载扩展后使用");
+    enableTransitions();
     return;
   }
-  chrome.storage.local.get(api.key).then(data => {
+  chrome.storage.local.get([api.key, THEME_KEY]).then(data => {
+    if (!themeTouched && (data[THEME_KEY] === "dark" || data[THEME_KEY] === "light")) {
+      savedTheme = data[THEME_KEY];
+      applyTheme(savedTheme);
+      try { localStorage.setItem(THEME_KEY, savedTheme); } catch {}
+    }
     settings = api.normalize(data[api.key]);
     render();
     status("本地保存 · 即时生效");
-  }).catch(error => { status("读取失败，请重新打开面板", true); console.error(error); });
+    enableTransitions();
+  }).catch(error => { status("读取失败，请重新打开面板", true); enableTransitions(); console.error(error); });
 })();
