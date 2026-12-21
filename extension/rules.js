@@ -47,6 +47,9 @@
     if (!settings.enabled) return "";
     const hidden = [...navItems.filter(item => settings.nav[item.id]), ...searchItems.filter(item => settings.search[item.id] && item.selector)].map(item => item.selector);
     const css = hidden.length ? [`${hidden.join(",\n")} { display: none !important; }`] : [];
+    if (settings.nav.channels) {
+      css.push(".bili-header > .bili-header__banner:has(~ .bili-header__channel, ~ .bili-header-channel) { margin-bottom: 20px !important; }");
+    }
     if (settings.search.hint) css.push(`${inputSelector.split(", ").map(selector => `${selector}::placeholder`).join(",")} { color: transparent !important; opacity: 0 !important; }`);
     // If history is retained, keep only panels containing actual history entries.
     if (settings.search.hot && settings.search.suggest) {
