@@ -4,9 +4,9 @@
   // Match each entry's own container class or direct trigger, never links inside hover panels.
   // The game entry has one additional, named wrapper around its trigger.
   const left = (match) => `.bili-header .left-entry__item:has(> a.left-entry__item-trigger${match}, > .game-entry-popover-wrap > a.left-entry__item-trigger${match}), .bili-header .left-entry > li:has(> a${match}), .international-header .nav-link-item:has(> a${match})`;
-  const right = (index, ...selectors) => [`.bili-header .right-entry__item:has(> [data-idx="${index}"])`, ...selectors].join(", ");
+  const right = (index, ...selectors) => [`.bili-header .right-entry__item:has(> [data-idx="${index}"])`, `.bili-header .right-entry > li:has(> [data-idx="${index}"])`, ...selectors].join(", ");
   const navItems = [
-    {id: "home", label: "首页", group: "left", selector: ".bili-header .home-page-entry, .bili-header .home-page-panel-entry, .international-header .nav-link-item:has(> a > .bilifont.bili-icon_dingdao_zhuzhan)"},
+    {id: "home", label: "首页", group: "left", selector: ".bili-header .home-page-entry, .bili-header .home-page-panel-entry, .bili-header .left-entry > li:has(> a.entry-title, > a.left-entry__title), .international-header .nav-link-item:has(> a > .bilifont.bili-icon_dingdao_zhuzhan)"},
     {id: "anime", label: "番剧", group: "left", selector: left('[href*="bilibili.com/anime"]')},
     {id: "live", label: "直播", group: "left", selector: left('[href*="//live.bilibili.com"]')},
     {id: "game", label: "游戏中心", group: "left", selector: left('[href*="//game.bilibili.com"]')},
@@ -15,13 +15,13 @@
     {id: "match", label: "赛事", group: "left", selector: left('[href*="bilibili.com/match"]')},
     {id: "download", label: "下载客户端", group: "left", selector: left('[href*="//app.bilibili.com"]') + ", .bili-header .download-entry"},
     {id: "promotion", label: "活动推广", group: "left", selector: ".bili-header .left-loc-entry, .bili-header .left-entry__item:has(> a.loc-entry, > div:not(.v-popover) > a.loc-entry)"},
-    {id: "vip", label: "大会员", group: "right", selector: ".bili-header .vip-entry, .bili-header .overseas-vip-entry, .international-header .mini-vip"},
-    {id: "message", label: "消息", group: "right", selector: right("message", ".bili-header .right-entry__item.message-entry", '.bili-header .right-entry__item:has(> a[href*="//message.bilibili.com"])')},
-    {id: "dynamic", label: "动态", group: "right", selector: right("dynamic", ".bili-header .right-entry__item.dynamic-entry", '.bili-header .right-entry__item:has(> a[href*="//t.bilibili.com"])')},
-    {id: "favorite", label: "收藏", group: "right", selector: right("fav", ".bili-header .right-entry__item.favorite-entry", '.bili-header .right-entry__item:has(> a[data-header-fav-entry], > a[href*="/favlist"], > .v-popover .favorite-panel-popover)')},
-    {id: "history", label: "历史", group: "right", selector: right("history", ".bili-header .right-entry__item.history-entry", '.bili-header .right-entry__item:has(> a[href*="bilibili.com/history"], > a[href*="bilibili.com/account/history"])')},
-    {id: "creation", label: "创作中心", group: "right", selector: right("creation", '.bili-header .right-entry__item:not(.upload-entry, .right-upload-entry):has(> a[href*="//member.bilibili.com"])')},
-    {id: "upload", label: "投稿", group: "right", selector: ".bili-header .upload-entry, .bili-header .right-upload-entry, .international-header .mini-upload"},
+    {id: "vip", label: "大会员", group: "right", selector: ".bili-header .vip-entry, .bili-header .overseas-vip-entry, .bili-header .right-entry > .vip-wrap, .bili-header .right-entry > li:has(> .vip-wrap), .international-header .mini-vip"},
+    {id: "message", label: "消息", group: "right", selector: right("message", ".bili-header .right-entry__item.message-entry", ".bili-header .right-entry > li.right-entry--message", '.bili-header .right-entry__item:has(> a[href*="//message.bilibili.com"])', '.bili-header .right-entry > li:has(> a[href*="//message.bilibili.com"])')},
+    {id: "dynamic", label: "动态", group: "right", selector: right("dynamic", ".bili-header .right-entry__item.dynamic-entry", '.bili-header .right-entry__item:has(> a[href*="//t.bilibili.com"])', '.bili-header .right-entry > li:has(> a[href*="//t.bilibili.com"])')},
+    {id: "favorite", label: "收藏", group: "right", selector: right("fav", ".bili-header .right-entry__item.favorite-entry", '.bili-header .right-entry__item:has(> a[data-header-fav-entry], > a[href*="/favlist"], > .v-popover .favorite-panel-popover)', '.bili-header .right-entry > li:has(> a[data-header-fav-entry], > a[href*="/favlist"])')},
+    {id: "history", label: "历史", group: "right", selector: right("history", ".bili-header .right-entry__item.history-entry", '.bili-header .right-entry__item:has(> a[href*="bilibili.com/history"], > a[href*="bilibili.com/account/history"])', '.bili-header .right-entry > li:has(> a[href*="bilibili.com/history"], > a[href*="bilibili.com/account/history"])')},
+    {id: "creation", label: "创作中心", group: "right", selector: right("creation", '.bili-header .right-entry__item:not(.upload-entry, .right-upload-entry):has(> a[href*="//member.bilibili.com"])', '.bili-header .right-entry > li:not(.right-entry-item--upload, .upload-entry, .right-upload-entry):has(> a[href*="//member.bilibili.com"])')},
+    {id: "upload", label: "投稿", group: "right", selector: ".bili-header .upload-entry, .bili-header .right-upload-entry, .bili-header .right-entry-item--upload, .international-header .mini-upload"},
     {id: "channels", label: "首页分区导航", group: "page", selector: ".bili-header .bili-header__channel, .bili-header .bili-header-channel, .bili-header .channel-icons, .bili-header .channel-items"}
   ];
   const searchItems = [

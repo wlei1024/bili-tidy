@@ -226,6 +226,90 @@ test('browser DOM: hover menu links cannot hide an unrelated top-level entry', {
           expect(getComputedStyle(legacyRightFixture.querySelector('[data-entry="' + other + '"]')).display !== 'none', 'legacy right: ' + id + ' preserves ' + other);
         }
       }
+
+      // 4. Classic /c/* channel header (ul.left-entry + ul.right-entry, logged-in)
+      const channelLoggedIn = document.createElement('div');
+      channelLoggedIn.className = 'bili-header large-header';
+      channelLoggedIn.innerHTML = '<ul class="left-entry">'
+        + '<li data-entry="home"><a href="//www.bilibili.com" class="entry-title">首页</a></li>'
+        + '<li class="v-popover-wrap" data-entry="home-alt"><a href="//www.bilibili.com" class="left-entry__title">首页</a></li>'
+        + '</ul><ul class="right-entry">'
+        + '<li class="v-popover-wrap header-avatar-wrap" data-entry="avatar">'
+        +   '<div class="header-avatar-wrap--container"><a href="//space.bilibili.com/123" class="header-entry-mini"><img></a></div>'
+        +   '<div class="v-popover"><div class="avatar-panel-popover"><a href="https://member.bilibili.com/platform/upload-manager/article">manage</a></div></div>'
+        + '</li>'
+        + '<div class="vip-wrap" data-entry="vip"><li class="v-popover-wrap"><a href="//account.bilibili.com/big" class="right-entry__outside right-entry--vip">vip</a></li></div>'
+        + '<li class="v-popover-wrap right-entry__outside right-entry--message" data-entry="message"><a class="right-entry__outside" href="//message.bilibili.com">msg</a></li>'
+        + '<li class="v-popover-wrap" data-entry="dynamic"><a class="right-entry__outside" href="//t.bilibili.com/">dyn</a></li>'
+        + '<li class="v-popover-wrap" data-entry="favorite"><a class="right-entry__outside" data-header-fav-entry="true" href="//space.bilibili.com/123/favlist">fav</a><div class="v-popover"><a href="https://t.bilibili.com/1">dyn</a></div></li>'
+        + '<li class="v-popover-wrap" data-entry="history"><a class="right-entry__outside" href="//www.bilibili.com/history">hist</a><div class="v-popover"><a href="//member.bilibili.com/platform/home">creation</a><a href="//message.bilibili.com/#/reply">msg</a></div></li>'
+        + '<li class="right-entry-item" data-entry="creation"><a class="right-entry__outside" href="//member.bilibili.com/platform/home">creation</a></li>'
+        + '<li class="right-entry-item right-entry-item--upload" data-entry="upload"></li>'
+        + '</ul>';
+      {
+        const innerUpload = document.createElement('li');
+        innerUpload.className = 'v-popover-wrap';
+        innerUpload.innerHTML = '<a href="//member.bilibili.com/platform/upload/video/frame" data-idx="upload">upload</a>';
+        channelLoggedIn.querySelector('[data-entry="upload"]').append(innerUpload);
+      }
+      document.querySelector('#fixture').append(channelLoggedIn);
+      const chAvatar = channelLoggedIn.querySelector('[data-entry="avatar"]');
+      applySingle('home');
+      expect(getComputedStyle(channelLoggedIn.querySelector('[data-entry="home"]')).display === 'none', '/c/ logged-in: home (entry-title) hides itself');
+      expect(getComputedStyle(channelLoggedIn.querySelector('[data-entry="home-alt"]')).display === 'none', '/c/ logged-in: home (left-entry__title) hides itself');
+      for (const id of rightItems) {
+        applySingle(id);
+        expect(getComputedStyle(chAvatar).display !== 'none', '/c/ logged-in: ' + id + ' keeps avatar visible');
+        expect(getComputedStyle(channelLoggedIn.querySelector('[data-entry="' + id + '"]')).display === 'none', '/c/ logged-in: ' + id + ' hides itself');
+        for (const other of rightItems.filter(key => key !== id)) {
+          expect(getComputedStyle(channelLoggedIn.querySelector('[data-entry="' + other + '"]')).display !== 'none', '/c/ logged-in: ' + id + ' preserves ' + other);
+        }
+      }
+      applyAllNav();
+      expect(getComputedStyle(chAvatar).display !== 'none', '/c/ logged-in: all 17 nav rules keep avatar visible');
+      style.textContent = '';
+
+      // 5. Classic /c/* channel header (ul.right-entry, logged-out)
+      const channelLoggedOut = document.createElement('div');
+      channelLoggedOut.className = 'bili-header large-header';
+      channelLoggedOut.innerHTML = '<ul class="right-entry">'
+        + '<li class="right-entry-item" data-entry="login"></li>'
+        + '<li class="right-entry-item" data-entry="vip"><div class="vip-wrap"></div></li>'
+        + '<li class="v-popover-wrap right-entry-item" data-entry="message"><div class="right-entry__outside" data-idx="message">msg</div></li>'
+        + '<li class="v-popover-wrap right-entry-item" data-entry="dynamic"><div class="right-entry__outside" data-idx="dynamic">dyn</div></li>'
+        + '<li class="v-popover-wrap right-entry-item" data-entry="favorite"><div class="right-entry__outside" data-idx="fav">fav</div></li>'
+        + '<li class="v-popover-wrap right-entry-item" data-entry="history"><div class="right-entry__outside" data-idx="history">hist</div></li>'
+        + '<li class="right-entry-item" data-entry="creation"><div class="right-entry__outside" data-idx="creation">creation</div></li>'
+        + '<li class="right-entry-item right-entry-item--upload" data-entry="upload"></li>'
+        + '</ul>';
+      {
+        const innerLogin = document.createElement('li');
+        innerLogin.className = 'v-popover-wrap';
+        innerLogin.innerHTML = '<div class="right-entry__outside go-login-btn">登录</div>';
+        channelLoggedOut.querySelector('[data-entry="login"]').append(innerLogin);
+        const innerVip = document.createElement('li');
+        innerVip.className = 'v-popover-wrap';
+        innerVip.innerHTML = '<a href="//account.bilibili.com/big">vip</a>';
+        channelLoggedOut.querySelector('[data-entry="vip"] .vip-wrap').append(innerVip);
+        const innerUploadOut = document.createElement('li');
+        innerUploadOut.className = 'v-popover-wrap';
+        innerUploadOut.innerHTML = '<div data-idx="upload">upload</div>';
+        channelLoggedOut.querySelector('[data-entry="upload"]').append(innerUploadOut);
+      }
+      document.querySelector('#fixture').append(channelLoggedOut);
+      const chLogin = channelLoggedOut.querySelector('[data-entry="login"]');
+      for (const id of rightItems) {
+        applySingle(id);
+        expect(getComputedStyle(chLogin).display !== 'none', '/c/ logged-out: ' + id + ' keeps login button visible');
+        expect(getComputedStyle(channelLoggedOut.querySelector('[data-entry="' + id + '"]')).display === 'none', '/c/ logged-out: ' + id + ' hides itself');
+        for (const other of rightItems.filter(key => key !== id)) {
+          expect(getComputedStyle(channelLoggedOut.querySelector('[data-entry="' + other + '"]')).display !== 'none', '/c/ logged-out: ' + id + ' preserves ' + other);
+        }
+      }
+      applyAllNav();
+      expect(getComputedStyle(chLogin).display !== 'none', '/c/ logged-out: all 17 nav rules keep login button visible');
+      style.textContent = '';
+
       document.querySelector('#result').textContent=JSON.stringify({checks,failures});
     </script></body></html>`);
     const html = execFileSync(browser, [
@@ -237,7 +321,7 @@ test('browser DOM: hover menu links cannot hide an unrelated top-level entry', {
     const match = html.match(/<pre id="result">([^<]+)<\/pre>/);
     assert.ok(match, 'Browser must return the DOM regression result');
     const result = JSON.parse(match[1]);
-    assert.ok(result.checks >= 400, 'Left and right navigation cases must execute');
+    assert.ok(result.checks >= 520, 'Left, modern right, and /c/ classic navigation cases must execute');
     assert.deepEqual(result.failures, [], result.failures.join('\n'));
   } finally {
     fs.rmSync(temporary, {recursive:true,force:true,maxRetries:3,retryDelay:100});
