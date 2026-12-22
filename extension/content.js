@@ -6,7 +6,11 @@
   const style = document.createElement("style");
   style.id = "bili-tidy-rules";
   const inputs = new Map();
+  const carousels = new Map();
+  let hydrationTimer = 0;
+  let hydrationSynced = false;
   const hiddenHint = () => settings.enabled && settings.search.hint;
+  const pausedCarousel = () => settings.enabled && settings.page.carousel;
 
   function restore(input, state) {
     state.observer.disconnect();
@@ -40,11 +44,52 @@
     }
     if (hiddenHint()) document.querySelectorAll(api.inputSelector).forEach(watchInput);
   }
+  function pauseCarousel(el) {
+    el.dispatchEvent(new MouseEvent("mouseenter", {bubbles: false}));
+  }
+  function watchCarousel(el) {
+    if (!carousels.has(el)) {
+      const scope = el.closest(".recommended-swipe") || el;
+      const observer = new MutationObserver(() => {
+        if (pausedCarousel() && el.isConnected) pauseCarousel(el);
+      });
+      observer.observe(scope, {childList: true, subtree: true});
+      carousels.set(el, observer);
+    }
+    pauseCarousel(el);
+  }
+  function refreshCarousels() {
+    for (const [el, observer] of carousels) {
+      if (!pausedCarousel() || !el.isConnected) {
+        observer.disconnect();
+        carousels.delete(el);
+        if (el.isConnected && !el.matches(":hover")) {
+          el.dispatchEvent(new MouseEvent("mouseleave", {bubbles: false}));
+        }
+      }
+    }
+    if (!pausedCarousel()) {
+      clearTimeout(hydrationTimer);
+      hydrationTimer = 0;
+      return;
+    }
+    const found = document.querySelectorAll(api.carouselSelector);
+    found.forEach(watchCarousel);
+    // Re-trigger once after hydration in case Vue binds listeners after SSR DOMContentLoaded.
+    if (found.length && !hydrationSynced && !hydrationTimer && document.readyState !== "loading") {
+      hydrationTimer = setTimeout(() => {
+        hydrationTimer = 0;
+        hydrationSynced = true;
+        if (pausedCarousel()) document.querySelectorAll(api.carouselSelector).forEach(pauseCarousel);
+      }, 1500);
+    }
+  }
   function apply() {
     const css = api.buildCSS(settings);
     if (style.textContent !== css) style.textContent = css;
     if (document.documentElement && !style.isConnected) document.documentElement.append(style);
     refreshInputs();
+    refreshCarousels();
   }
   // Register before the first async read so an old snapshot cannot overwrite a change.
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -59,6 +104,14 @@
   }).catch(error => console.warn("Bili Tidy: unable to load settings", error));
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply, {once: true});
+  if (document.readyState !== "complete") window.addEventListener("load", apply, {once: true});
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && pausedCarousel()) refreshCarousels();
+  });
+  // Block mouseleave on the homepage carousel before Vue's listener restarts autoplay.
+  document.addEventListener("mouseleave", event => {
+    if (pausedCarousel() && event.target.matches?.(api.carouselSelector)) event.stopImmediatePropagation();
+  }, true);
   // SPA-created search fields are handled on focus, without observing the whole page.
   document.addEventListener("focusin", event => {
     if (hiddenHint() && event.target.matches?.(api.inputSelector)) refreshInputs();

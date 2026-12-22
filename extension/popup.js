@@ -57,30 +57,34 @@
     section.append(title, grid);
     $("#nav-groups").append(section);
   }
-  for (const item of api.searchItems) {
-    const label = document.createElement("label");
-    label.className = "search-row";
-    const copy = document.createElement("span");
-    copy.className = "search-copy";
-    const title = document.createElement("strong");
-    title.textContent = item.label;
-    const detail = document.createElement("small");
-    detail.textContent = item.detail;
-    copy.append(title, detail);
-    const control = document.createElement("span");
-    control.className = "switch";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.name = item.id;
-    input.dataset.group = "search";
-    input.setAttribute("role", "switch");
-    input.setAttribute("aria-label", item.label);
-    const track = document.createElement("span");
-    track.className = "track";
-    control.append(input, track);
-    label.append(copy, control);
-    $("#search-options").append(label);
+  function renderSwitchGroup(items, group, container) {
+    for (const item of items) {
+      const label = document.createElement("label");
+      label.className = "search-row";
+      const copy = document.createElement("span");
+      copy.className = "search-copy";
+      const title = document.createElement("strong");
+      title.textContent = item.label;
+      const detail = document.createElement("small");
+      detail.textContent = item.detail;
+      copy.append(title, detail);
+      const control = document.createElement("span");
+      control.className = "switch";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = item.id;
+      input.dataset.group = group;
+      input.setAttribute("role", "switch");
+      input.setAttribute("aria-label", item.label);
+      const track = document.createElement("span");
+      track.className = "track";
+      control.append(input, track);
+      label.append(copy, control);
+      container.append(label);
+    }
   }
+  renderSwitchGroup(api.searchItems, "search", $("#search-options"));
+  renderSwitchGroup(api.pageItems, "page", $("#page-options"));
   function status(message, error = false) {
     saveState.textContent = message;
     saveState.classList.toggle("error", error);
@@ -94,7 +98,7 @@
     $("#state-label").textContent = settings.enabled ? "已开启" : "已暂停";
     $("#state-detail").textContent = settings.enabled ? "让注意力回到你想看的内容" : "页面已恢复，你的偏好仍会保留";
     for (const input of document.querySelectorAll("[data-group]")) input.checked = settings[input.dataset.group][input.name];
-    for (const group of ["nav", "search"]) {
+    for (const group of ["nav", "search", "page"]) {
       const count = Object.values(settings[group]).filter(Boolean).length;
       const badge = $(`#${group}-count`);
       badge.textContent = `${count} 项`;

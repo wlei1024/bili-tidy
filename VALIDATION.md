@@ -1,6 +1,36 @@
 # 验证记录
 
-验证日期：2026-12-06（Asia/Shanghai）。
+## 1.2.0 功能与兼容性验证
+
+### 1. 已登录顶栏与个人头像防误伤修复
+
+- 排查线上 `laputa-home` 与 `bili-header.umd.js` 顶栏组件，确认悬停个人头像后 `.avatar-panel-popover` 常驻挂载了 `member.bilibili.com/platform/upload-manager/article` 链接，原后代 `:has(...)` 选择器导致隐藏「创作中心」时误隐藏 `.header-avatar-wrap`。
+- 同步修复已登录态「收藏」悬停前失效、「历史」漏配 `//www.bilibili.com/history`、海外版 `.overseas-vip-entry` 漏配，以及 `right()` / `promotion` 无作用域后代 `:has(...)` 的误伤风险。
+- 使用 CDP 拦截 `/x/web-interface/nav` 在真实 `https://www.bilibili.com/` 首页（已登录与未登录）执行 159 项断言全部通过；旧版规则对照在新增 DOM 用例中精准失败 15 项。
+
+### 2. `www.bilibili.com/c/*` 频道页兼容修复
+
+- HTTP 普查 `/c/` 下全部 30 个频道子页面（`music`、`knowledge`、`tech`、`game`、`douga` 等），全部返回 `200` 并共用经典顶栏 `shanks/channel/assets/index-bedd2c00.js`（`ul.left-entry` / `ul.right-entry`）。
+- 修复后在 `/c/music/`、`/c/knowledge/`、`/c/tech/`、`/c/game/`、`/c/douga/` 共 7 组未登录/模拟登录态实测中，**710 / 710 项断言全部通过**（涵盖左侧「首页」、右侧全部 7 项、悬停头像后隐藏「创作中心」与全开 17 项保留头像/登录按钮）。
+- 旧规则对照在新增 `/c/` DOM 回归用例中精准失败 16 项。首页无回归检查 18 / 18 通过。
+
+### 3. 首页轮播图停止自动切换
+
+- 在真实 `https://www.bilibili.com/` 首页使用 CDP 对比验证（**8 / 8 项检查通过**）：
+  - 无扩展对照组 6.5 秒后自动切换。
+  - 默认开启插件时等待 11 秒（> 2 个周期）保持首张不动；真实鼠标移入移出（触发 `mouseleave`）后再等 6.5 秒仍保持不动。
+  - 点击 `>` / `<` 与第 3 个圆点手动切换正常，且切换后 6.5 秒内不会恢复自动切换。
+  - 通过 `chrome.storage.onChanged` 动态关闭 `page.carousel` 后 6.5 秒内立即恢复自动切换。
+
+### 4. 新图标、暗色模式与弹窗截图
+
+- 替换为「折纸净窗」Squircle 透明圆角 PNG（`16 / 32 / 48 / 128 px`）并同步更新弹窗顶部矢量图标 `.brand-icon`。
+- 弹窗固定 `360 × 524 px`，在浅色/深色模式下分别展开「导航菜单」「搜索净化」「页面净化」，均无横向或纵向滚动条；更新 `docs/screenshots/{navigation,search,page}.png`。
+- `npm test` 全部 **8 / 8 项测试通过**（含 `tests/rules.test.cjs`、`tests/navigation-dom.test.cjs` 与 `tests/carousel.test.cjs`）。
+
+---
+
+历史验证日期：2026-12-06。
 
 ## 1.1.1 首页悬停修复
 

@@ -19,14 +19,25 @@ test('pause and all-off settings completely remove injected CSS', () => {
 test('default preferences preserve personal navigation and search history', () => {
   for (const id of ['home', 'message', 'dynamic', 'favorite', 'history', 'creation', 'upload']) assert.equal(api.defaults.nav[id], false);
   assert.equal(api.defaults.search.history, false);
+  assert.equal(api.defaults.page.carousel, true);
+  assert.equal(typeof api.carouselSelector, 'string');
   assert.match(api.buildCSS(api.defaults), /:not\(:has\(\.history-item/);
+});
+test('legacy stored settings inherit page.carousel default and stay isolated', () => {
+  const legacy = api.normalize({enabled: true, nav: {game: false}, search: {hot: false}});
+  assert.deepEqual(legacy.page, {carousel: true});
+  const disabled = api.normalize({page: {carousel: false}});
+  assert.equal(disabled.page.carousel, false);
+  assert.equal(api.defaults.page.carousel, true);
 });
 test('normalization returns independent settings objects', () => {
   const settings = api.normalize();
   settings.search.history = true;
   settings.nav.game = false;
+  settings.page.carousel = false;
   assert.equal(api.defaults.search.history, false);
   assert.equal(api.defaults.nav.game, true);
+  assert.equal(api.defaults.page.carousel, true);
 });
 test('manifest requests storage only and has no background process', () => {
   const manifest = require('../extension/manifest.json');

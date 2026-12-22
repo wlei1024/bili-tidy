@@ -30,12 +30,16 @@
     {id: "hint", label: "隐藏默认推荐词", detail: "清空搜索框提示，阻止空白搜索跳转"},
     {id: "history", label: "隐藏搜索历史", detail: "仅隐藏展示，不删除你的历史记录", selector: ".search-panel .history, .search-panel .histories, .search-panel .search-history, .search-wrap .history-wrap"}
   ];
-  const defaults = {enabled: true, nav: Object.fromEntries(navItems.map(item => [item.id, ["game", "shop", "manga", "match", "download", "promotion", "vip"].includes(item.id)])), search: {hot: true, suggest: true, hint: true, history: false}};
+  const pageItems = [
+    {id: "carousel", label: "停止首页轮播自动切换", detail: "取消大卡片自动轮播，保留手动点按切换"}
+  ];
+  const defaults = {enabled: true, nav: Object.fromEntries(navItems.map(item => [item.id, ["game", "shop", "manga", "match", "download", "promotion", "vip"].includes(item.id)])), search: {hot: true, suggest: true, hint: true, history: false}, page: {carousel: true}};
   const inputSelector = ".nav-search-input, #nav_searchform input, .search-input-el, .search-wrap .search-keyword, .search-input input";
   const panelSelector = ".nav-search-panel, .search-panel";
+  const carouselSelector = ".recommended-swipe .vui_carousel";
   function normalize(value) {
-    const result = {enabled: typeof value?.enabled === "boolean" ? value.enabled : defaults.enabled, nav: {}, search: {}};
-    for (const group of ["nav", "search"]) {
+    const result = {enabled: typeof value?.enabled === "boolean" ? value.enabled : defaults.enabled, nav: {}, search: {}, page: {}};
+    for (const group of ["nav", "search", "page"]) {
       for (const [key, fallback] of Object.entries(defaults[group])) {
         result[group][key] = typeof value?.[group]?.[key] === "boolean" ? value[group][key] : fallback;
       }
@@ -58,5 +62,5 @@
     }
     return css.join("\n");
   }
-  globalThis.BiliTidy = Object.freeze({key: "biliTidy.settings.v1", navItems, searchItems, defaults, normalize, buildCSS, inputSelector});
+  globalThis.BiliTidy = Object.freeze({key: "biliTidy.settings.v1", navItems, searchItems, pageItems, defaults, normalize, buildCSS, inputSelector, carouselSelector});
 })();

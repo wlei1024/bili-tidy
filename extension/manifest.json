@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Bili Tidy · 清爽哔哩",
-  "version": "1.1.1",
-  "description": "自定义隐藏哔哩哔哩导航菜单、搜索热榜和联想推荐，让注意力回到你想看的内容。",
+  "version": "1.2.0",
+  "description": "自定义隐藏哔哩哔哩导航菜单、搜索热榜与联想推荐，停止首页轮播自动切换，让注意力回到你想看的内容。",
   "minimum_chrome_version": "105",
   "permissions": ["storage"],
   "action": {
