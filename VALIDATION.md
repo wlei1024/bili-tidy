@@ -24,8 +24,8 @@
 
 ### 4. 新图标、暗色模式与弹窗截图
 
-- 替换为「折纸净窗」Squircle 透明圆角 PNG（`16 / 32 / 48 / 128 px`）并同步更新弹窗顶部矢量图标 `.brand-icon`。
-- 弹窗固定 `360 × 524 px`，在浅色/深色模式下分别展开「导航菜单」「搜索净化」「页面净化」，均无横向或纵向滚动条；更新 `docs/screenshots/{navigation,search,page}.png`。
+- 替换为「折纸净窗」Squircle 透明圆角 PNG（`16 / 32 / 48 / 128 px`），弹窗顶部精简为纯文字标题栏。
+- 弹窗固定 `360 × 460 px`，在浅色/深色模式下分别展开「导航菜单」「搜索净化」「页面净化」，搜索净化与页面净化均无横向或纵向滚动条；更新 `docs/screenshots/{navigation,search,page}.png`。
 - `npm test` 全部 **8 / 8 项测试通过**（含 `tests/rules.test.cjs`、`tests/navigation-dom.test.cjs` 与 `tests/carousel.test.cjs`）。
 
 ---

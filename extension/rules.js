@@ -25,13 +25,13 @@
     {id: "channels", label: "首页分区导航", group: "page", selector: ".bili-header .bili-header__channel, .bili-header .bili-header-channel, .bili-header .channel-icons, .bili-header .channel-items"}
   ];
   const searchItems = [
-    {id: "hot", label: "隐藏搜索热榜", detail: "收起热搜榜和大家都在搜", selector: ".search-panel .trending, .search-panel .search-trending, .search-panel .hot-search, .search-panel .recommend, .search-wrap .hot-search, .search-page .trending"},
-    {id: "suggest", label: "隐藏搜索联想", detail: "输入时不显示推荐词和联想列表", selector: ".search-panel .suggestions, .search-panel .suggest, .search-panel .suggest-wrap, .search-suggest, .bilibili-search-suggest"},
-    {id: "hint", label: "隐藏默认推荐词", detail: "清空搜索框提示，阻止空白搜索跳转"},
-    {id: "history", label: "隐藏搜索历史", detail: "仅隐藏展示，不删除你的历史记录", selector: ".search-panel .history, .search-panel .histories, .search-panel .search-history, .search-wrap .history-wrap"}
+    {id: "hot", label: "隐藏搜索热榜", selector: ".search-panel .trending, .search-panel .search-trending, .search-panel .hot-search, .search-panel .recommend, .search-wrap .hot-search, .search-page .trending"},
+    {id: "suggest", label: "隐藏搜索联想", selector: ".search-panel .suggestions, .search-panel .suggest, .search-panel .suggest-wrap, .search-suggest, .bilibili-search-suggest"},
+    {id: "hint", label: "隐藏默认推荐词"},
+    {id: "history", label: "隐藏搜索历史", selector: ".search-panel .history, .search-panel .histories, .search-panel .search-history, .search-wrap .history-wrap"}
   ];
   const pageItems = [
-    {id: "carousel", label: "停止首页轮播自动切换", detail: "取消大卡片自动轮播，保留手动点按切换"}
+    {id: "carousel", label: "停止首页轮播自动切换"}
   ];
   const defaults = {enabled: true, nav: Object.fromEntries(navItems.map(item => [item.id, ["game", "shop", "manga", "match", "download", "promotion", "vip"].includes(item.id)])), search: {hot: true, suggest: true, hint: true, history: false}, page: {carousel: true}};
   const inputSelector = ".nav-search-input, #nav_searchform input, .search-input-el, .search-wrap .search-keyword, .search-input input";

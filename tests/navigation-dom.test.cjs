@@ -324,6 +324,6 @@ test('browser DOM: hover menu links cannot hide an unrelated top-level entry', {
     assert.ok(result.checks >= 520, 'Left, modern right, and /c/ classic navigation cases must execute');
     assert.deepEqual(result.failures, [], result.failures.join('\n'));
   } finally {
-    fs.rmSync(temporary, {recursive:true,force:true,maxRetries:3,retryDelay:100});
+    try { fs.rmSync(temporary, {recursive:true,force:true,maxRetries:3,retryDelay:100}); } catch {}
   }
 });

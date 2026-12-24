@@ -2,6 +2,7 @@
   "name": "bili-tidy",
   "version": "1.2.0",
   "private": true,
+  "license": "MIT",
   "description": "Dependency-free Bilibili navigation, search, and homepage cleanup extension",
   "scripts": {"test": "node --test tests/*.test.cjs", "package": "node scripts/package.cjs"}
 }

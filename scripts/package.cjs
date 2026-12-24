@@ -7,4 +7,5 @@ fs.mkdirSync(target, {recursive: true});
 fs.cpSync(path.join(root, 'extension'), target, {recursive: true});
 fs.copyFileSync(path.join(root, 'README.md'), path.join(target, 'README.md'));
 fs.copyFileSync(path.join(root, 'VALIDATION.md'), path.join(target, 'VALIDATION.md'));
+fs.copyFileSync(path.join(root, 'LICENSE'), path.join(target, 'LICENSE'));
 console.log(`Load unpacked extension from: ${target}`);

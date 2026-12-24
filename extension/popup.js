@@ -65,9 +65,7 @@
       copy.className = "search-copy";
       const title = document.createElement("strong");
       title.textContent = item.label;
-      const detail = document.createElement("small");
-      detail.textContent = item.detail;
-      copy.append(title, detail);
+      copy.append(title);
       const control = document.createElement("span");
       control.className = "switch";
       const input = document.createElement("input");
@@ -96,7 +94,6 @@
     $("#reset").disabled = saving;
     document.body.classList.toggle("paused", !settings.enabled);
     $("#state-label").textContent = settings.enabled ? "已开启" : "已暂停";
-    $("#state-detail").textContent = settings.enabled ? "让注意力回到你想看的内容" : "页面已恢复，你的偏好仍会保留";
     for (const input of document.querySelectorAll("[data-group]")) input.checked = settings[input.dataset.group][input.name];
     for (const group of ["nav", "search", "page"]) {
       const count = Object.values(settings[group]).filter(Boolean).length;
